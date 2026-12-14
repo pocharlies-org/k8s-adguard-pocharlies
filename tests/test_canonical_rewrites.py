@@ -60,6 +60,7 @@ CANONICAL_HOSTS = {
     "whatsapp-pro.e-dani.com",
     "whatsapp.e-dani.com",
     "zammad.e-dani.com",
+    "orca.com.int.zone",  # INFRA-1784
 }
 
 # Retired hosts: purged from the persisted config by the init container and never seeded.
