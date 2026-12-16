@@ -281,16 +281,28 @@ spec:
   template:
     metadata: { labels: { app: adguard } }
     spec:
-      # 2026-08-14: LAN infrastructure is consolidated on the x86 home node. MetalLB
-      # announces the DNS VIP 192.168.50.241 from this node; GPU workers stay reserved
-      # for GPU workloads. House-DNS state remains a node-local hostPath (NOT Longhorn)
-      # so DNS stays independent of the OVH cluster / WAN.
+      # 2026-12-16 (DNS-DGX3): the house DNS moved from the x86 node `ubuntu` to `dgx3`
+      # (LAN 192.168.50.143 on enP7s7, behind a UPS). The x86 had unclean reboots on
+      # 10, 11, 14 and 16 Dec and took the DNS down each time. MetalLB announces the DNS
+      # VIP 192.168.50.241 from dgx3 (pool `dns-pool` + L2Advertisement `dns-l2`,
+      # k8s-infra-pocharlies); traefik-lan .240 and mosquitto-lan .242 stay on ubuntu.
+      # House-DNS state remains a node-local hostPath (NOT Longhorn) so DNS stays
+      # independent of the OVH cluster / WAN: /var/lib/adguard/{conf,work} on dgx3. The
+      # copy on ubuntu (/var/lib/adguard) is kept as a rollback copy and goes stale.
       nodeSelector:
-        kubernetes.io/hostname: ubuntu
+        kubernetes.io/hostname: dgx3
+      # dgx3 is tainted dedicated=llm:NoSchedule (GPU/LLM worker). A hard hostname pin has
+      # to tolerate the pressure taints the node can acquire (INFRA-1728/INFRA-1729), or the
+      # DNS stays Pending when dgx3 reports disk/memory pressure.
+      tolerations:
+        - { key: dedicated, operator: Equal, value: llm, effect: NoSchedule }
+        - { key: node.kubernetes.io/disk-pressure, operator: Exists, effect: NoSchedule }
+        - { key: node.kubernetes.io/memory-pressure, operator: Exists, effect: NoSchedule }
       # SC-2807: ubuntu se satura de madrugada con las tareas de backup (load1 medido
       # 495-783). AdGuard es la DNS de la casa para todo el cluster; sin reserva de CPU
       # y sin prioridad, bajo esa carga deja de contestar y los cronjobs caen con
-      # EAI_AGAIN (la "ventana nocturna DNS" de SC-2807/SC-2592/SC-2528).
+      # EAI_AGAIN (la "ventana nocturna DNS" de SC-2807/SC-2592/SC-2528). Se mantiene
+      # en dgx3 (DNS-DGX3): la prioridad sigue protegiendo al DNS de los pods de LLM.
       priorityClassName: system-node-critical
       initContainers:
         # Seed config on first run and apply idempotent split-DNS migrations to
@@ -440,14 +452,16 @@ spec:
             requests: { cpu: 200m, memory: 128Mi }
             limits:   { memory: 512Mi }
       volumes:
-        # node-local hostPath on ubuntu (/var/lib/adguard), migrated 1:1 from nvidia-dgx
-        # Longhorn PVCs adguard-config/adguard-data (kept defined above as rollback). The
-        # config-seed initContainer is seed-if-empty, so the migrated config is preserved.
+        # node-local hostPath on dgx3 (/var/lib/adguard), copied 1:1 from ubuntu on 2026-12-16
+        # (DNS-DGX3; ubuntu had it from nvidia-dgx Longhorn PVCs adguard-config/adguard-data,
+        # kept defined above as rollback). The config-seed initContainer is seed-if-empty,
+        # so the migrated config is preserved.
         - { name: config, hostPath: { path: /var/lib/adguard/conf, type: Directory } }
         - { name: data,   hostPath: { path: /var/lib/adguard/work, type: Directory } }
         - { name: seed,   configMap: { name: adguard-seed-config } }
 ---
-# DNS service — LoadBalancer with dedicated VIP .241
+# DNS service — LoadBalancer with dedicated VIP .241. DNS-DGX3: .241 lives in its own
+# MetalLB pool (`dns-pool`, k8s-infra-pocharlies) that is announced only from dgx3.
 apiVersion: v1
 kind: Service
 metadata:
@@ -455,6 +469,7 @@ metadata:
   namespace: adguard
   annotations:
     metallb.io/loadBalancerIPs: 192.168.50.241
+    metallb.io/address-pool: dns-pool
 spec:
   type: LoadBalancer
   externalTrafficPolicy: Local

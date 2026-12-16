@@ -13,8 +13,11 @@ Un solo «cliente»: los equipos de la LAN/tailnet que usan `adguard-dns` (UDP/T
 
 ## 2. Dependencias, en ambos sentidos
 
-- **Depende de** — nodo `ubuntu` (el Deployment lleva `nodeSelector kubernetes.io/hostname: ubuntu` y monta
-  `hostPath /var/lib/adguard/{conf,work}`); metallb (IP LAN del Service `adguard-dns`, `192.168.50.241`);
+- **Depende de** — nodo `dgx3` (LAN `192.168.50.143` en enP7s7, con SAI; el Deployment lleva
+  `nodeSelector kubernetes.io/hostname: dgx3`, tolera `dedicated=llm:NoSchedule` y los taints de presión
+  `disk-pressure`/`memory-pressure`, y monta `hostPath /var/lib/adguard/{conf,work}`); metallb (IP LAN del
+  Service `adguard-dns`, `192.168.50.241`, del pool `dns-pool` anunciado solo desde dgx3 por la
+  L2Advertisement `dns-l2`, ambos en `k8s-infra-pocharlies`, y speaker de MetalLB en dgx3, `k8s-gitops-pocharlies`);
   `traefik-lan` (destino de los rewrites, `192.168.50.240`, repo `k8s-infra-pocharlies`).
 - **Dependen de él** — todo cliente de la LAN resuelve `*.lan.e-dani.com` y los hosts canónicos (lista en
   `tests/test_canonical_rewrites.py`) a través de él; cada IngressRoute nueva con host `*.e-dani.com` interno
@@ -68,7 +71,14 @@ Nº de tests: **pendiente de medir** (un fichero de test).
 
 - El README dice «k3s v1.32.5» y ArgoCD en `k8s-gitops-pocharlies`: el cluster real es k3s v1.36 — README
   desactualizado (pendiente de corregir).
-- `hostPath` + `nodeSelector ubuntu`: el DNS no se reprograma en otro nodo; si `ubuntu` cae, cae el DNS LAN.
+- **DNS-DGX3 (2026-12-16): el DNS vive en `dgx3`, no en `ubuntu`.** El x86 `ubuntu` tuvo reinicios sucios el
+  10, 11, 14 y 16-12 y cada uno cortó el DNS de la casa; `dgx3` está en SAI. El resto de la LAN no se mueve:
+  traefik-lan (`.240`) y mosquitto-lan (`.242`) siguen anunciados desde `ubuntu` (`lan-pool`/`lan-l2`).
+- `hostPath` + `nodeSelector dgx3`: el DNS no se reprograma en otro nodo; si `dgx3` cae, cae el DNS LAN.
+  La copia antigua de `/var/lib/adguard` en `ubuntu` queda como copia de vuelta atrás y envejece: para volver
+  hay que refrescarla desde dgx3 antes de revertir el `nodeSelector`.
+- En `ubuntu` sigue, fuera de git, un DNS de emergencia (dnsmasq en `192.168.50.142`, de 2026-10-17) como
+  resolvedor de reserva; ya no sostiene `.241` (el servicio `dns-vip-241` está deshabilitado).
 - `prune: false`: borrar un recurso del manifiesto no lo borra del cluster.
 
 Última verificación contra el código: 2026-10-01 · c3cbe0d (clon local; Application medida en `apps-argocd.json`, sync `3f702c1e`)
