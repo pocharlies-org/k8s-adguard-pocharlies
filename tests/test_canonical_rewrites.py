@@ -44,7 +44,6 @@ CANONICAL_HOSTS = {
     "openclaw-k8s.e-dani.com",
     "openclaw-synapse.e-dani.com",
     "openclaw.e-dani.com",
-    "paseo.e-dani.com",
     "picqer-mcp.e-dani.com",
     "s3.e-dani.com",
     "sauvage-bot.e-dani.com",
@@ -74,6 +73,7 @@ RETIRED_HOSTS = {
     "openclaw-sauvage.e-dani.com",
     "openclaw-webhooks.e-dani.com",
     "paperclip.e-dani.com",
+    "paseo.e-dani.com",
 }
 
 
