@@ -77,9 +77,6 @@ data:
         - domain: "dgx.e-dani.com"
           answer: "192.168.50.240"
           enabled: true
-        - domain: "paseo.e-dani.com"
-          answer: "192.168.50.240"
-          enabled: true
         - domain: "jarvis.e-dani.com"
           answer: "192.168.50.240"
           enabled: true
@@ -408,6 +405,7 @@ spec:
               remove_panel_rewrite "claude.e-dani.com"   # DGX-1135: panel opencode-claude retirado
               remove_panel_rewrite "brain-k8s.e-dani.com"      # SC-5827: el Brain muere
               remove_panel_rewrite "brain-ingest-k8s.e-dani.com"  # SC-5827
+              remove_panel_rewrite "paseo.e-dani.com"          # SC-8113: Paseo retirado
 
               for domain in \
                 adguard-setup.e-dani.com adguard.e-dani.com admin.skirmshop.es \
@@ -425,7 +423,7 @@ spec:
                 openclaw-k8s-readonly.e-dani.com \
                 openclaw-k8s-webhooks.e-dani.com openclaw-k8s.e-dani.com \
                 openclaw-synapse.e-dani.com openclaw.e-dani.com \
-                paseo.e-dani.com picqer-mcp.e-dani.com s3.e-dani.com \
+                picqer-mcp.e-dani.com s3.e-dani.com \
                 sauvage-bot.e-dani.com skirmbooks.e-dani.com \
                 skirmshop-s3-console.e-dani.com skirmshop-s3.e-dani.com \
                 stt-mcp.e-dani.com synapse.e-dani.com teslamate.e-dani.com \
