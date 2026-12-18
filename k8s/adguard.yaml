@@ -470,7 +470,10 @@ metadata:
     metallb.io/address-pool: dns-pool
 spec:
   type: LoadBalancer
-  externalTrafficPolicy: Local
+  # Cluster: con Local, kube-proxy en los nodos sin endpoint (x86, subnet router de
+  # Tailscale) descarta lo que le llega para 192.168.50.241:53 y el movil se queda sin DNS
+  # (INFRA-1828). La L2Advertisement dns-l2 sigue anunciando la VIP solo desde dgx3.
+  externalTrafficPolicy: Cluster
   selector: { app: adguard }
   ports:
     - { name: dns-udp, port: 53, targetPort: 53, protocol: UDP }
