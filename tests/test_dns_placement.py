@@ -32,4 +32,6 @@ def test_dns_vip_comes_from_the_dedicated_pool_announced_by_dgx3():
     annotations = service["metadata"]["annotations"]
     assert annotations["metallb.io/loadBalancerIPs"] == "192.168.50.241"
     assert annotations["metallb.io/address-pool"] == "dns-pool"
-    assert service["spec"]["externalTrafficPolicy"] == "Local"
+    # Cluster (INFRA-1828): los nodos sin endpoint local, como el subnet router de
+    # Tailscale en x86, tienen que poder DNATear las consultas hacia el pod de dgx3.
+    assert service["spec"]["externalTrafficPolicy"] == "Cluster"
