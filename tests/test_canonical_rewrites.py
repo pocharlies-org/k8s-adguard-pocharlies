@@ -43,6 +43,7 @@ CANONICAL_HOSTS = {
     "openclaw-k8s.e-dani.com",
     "openclaw-synapse.e-dani.com",
     "openclaw.e-dani.com",
+    "orca.e-dani.com",  # DGX-2487
     "picqer-mcp.e-dani.com",
     "s3.e-dani.com",
     "sauvage-bot.e-dani.com",
