@@ -16,6 +16,7 @@ CANONICAL_HOSTS = {
     "agentgateway-mcp.e-dani.com",
     "alertmanager.e-dani.com",
     "argocd.e-dani.com",
+    "artifacts.e-dani.com",  # INFRA-2175
     "aurora-api.e-dani.com",
     "aurora.e-dani.com",
     "bambulab.e-dani.com",
