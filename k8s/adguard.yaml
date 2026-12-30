@@ -475,6 +475,9 @@ spec:
   # Tailscale) descarta lo que le llega para 192.168.50.241:53 y el movil se queda sin DNS
   # (INFRA-1828). La L2Advertisement dns-l2 sigue anunciando la VIP solo desde dgx3.
   externalTrafficPolicy: Cluster
+  # Sin NodePort: kube-proxy lo abre en todos los nodos por delante de UFW y en los de OVH dejaba
+  # AdGuard como DNS abierto a internet. LAN y tailnet entran por la VIP, que no lo necesita.
+  allocateLoadBalancerNodePorts: false
   selector: { app: adguard }
   ports:
     - { name: dns-udp, port: 53, targetPort: 53, protocol: UDP }

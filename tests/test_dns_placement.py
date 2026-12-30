@@ -35,3 +35,6 @@ def test_dns_vip_comes_from_the_dedicated_pool_announced_by_dgx3():
     # Cluster (INFRA-1828): los nodos sin endpoint local, como el subnet router de
     # Tailscale en x86, tienen que poder DNATear las consultas hacia el pod de dgx3.
     assert service["spec"]["externalTrafficPolicy"] == "Cluster"
+    # A NodePort bypasses UFW and exposed AdGuard to the internet on the OVH nodes.
+    assert service["spec"]["allocateLoadBalancerNodePorts"] is False
+    assert all("nodePort" not in port for port in service["spec"]["ports"])
