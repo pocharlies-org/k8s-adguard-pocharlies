@@ -19,7 +19,6 @@ CANONICAL_HOSTS = {
     "artifacts.e-dani.com",  # INFRA-2175
     "aurora-api.e-dani.com",
     "aurora.e-dani.com",
-    "bambulab.e-dani.com",
     "chat.e-dani.com",
     "dgx-synapse-mcp.e-dani.com",
     "dgx.e-dani.com",
